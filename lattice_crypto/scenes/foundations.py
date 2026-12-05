@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 from manim import (
+    DOWN,
     Create,
     Dot,
     FadeIn,
@@ -26,6 +27,7 @@ from lattice_crypto.theme import (
     GOOD,
     HOLD,
     HOLD_LONG,
+    INK,
     SECRET,
     basis_arrows,
     basis_labels,
@@ -55,10 +57,36 @@ def _step_label(a: int, b: int) -> Text:
 class LatticeBasics(Scene):
     def construct(self):
         self.camera.background_color = BG
-        heading = title_text("A lattice is integer combinations")
+        heading = title_text("Lattice-based cryptography")
+        note = caption("A secret is hidden inside a grid of points.")
+        self.play(Write(heading), FadeIn(note), run_time=1.4)
+        self.wait(HOLD)
+
+        intro = VGroup(
+            Text("The public key is a grid point, shifted by a little noise.", font_size=32, color=INK),
+            Text("The private key is a short description of that grid.", font_size=32, color=INK),
+            Text("It finds the original point again. Without it, the search is hard.", font_size=32, color=INK),
+        ).arrange(DOWN, buff=0.32)
+        if intro.width > 12:
+            intro.scale(12 / intro.width)
+        self.play(
+            FadeIn(intro),
+            Transform(
+                note,
+                caption("This film builds that picture: the grid, the hard search, then one encrypted bit."),
+            ),
+            run_time=1.3,
+        )
+        self.wait(HOLD_LONG)
+
         plane = integer_plane()
-        note = caption("The faint grid is every point with whole-number coordinates.")
-        self.play(Write(heading), FadeIn(plane), FadeIn(note), run_time=1.4)
+        self.play(
+            FadeOut(intro),
+            FadeIn(plane),
+            Transform(heading, title_text("A lattice is integer combinations")),
+            Transform(note, caption("The faint grid is every point with whole-number coordinates.")),
+            run_time=1.4,
+        )
         self.wait(HOLD)
 
         arrows = basis_arrows(GOOD_BASIS, GOOD)

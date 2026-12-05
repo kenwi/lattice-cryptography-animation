@@ -6,6 +6,7 @@ from manim import (
     DOWN,
     Dot,
     FadeIn,
+    FadeOut,
     LEFT,
     Line,
     NumberLine,
@@ -446,3 +447,56 @@ class LearningWithErrors(Scene):
             run_time=1.2,
         )
         self.wait(HOLD_LONG)
+
+        summary = None
+        recap = (
+            (
+                "The grid",
+                "A lattice is every whole-number combination of a few arrows.\n"
+                "Many bases describe the same points. Some are short, and some are long.",
+            ),
+            (
+                "The hard part",
+                "With a short basis, the nearest lattice point is obvious.\n"
+                "With a long basis, the same rounding lands far away.",
+            ),
+            (
+                "The public key",
+                "Learning With Errors publishes those combinations plus a little noise.\n"
+                "The noise hides the secret. Removing it is a lattice problem.",
+            ),
+            (
+                "The encrypted bit",
+                "A bit is hidden near 0 or near q/2.\n"
+                "The secret cancels the public part and leaves the bit readable.",
+            ),
+        )
+        for index, (label, sentence) in enumerate(recap):
+            card = VGroup(
+                Text(label, font_size=34, color=SECRET_COLOR),
+                Text(sentence, font_size=30, color=INK, line_spacing=0.95),
+            ).arrange(DOWN, buff=0.4)
+            if card.width > 12:
+                card.scale(12 / card.width)
+            if index == 0:
+                self.play(
+                    FadeOut(body),
+                    FadeOut(note),
+                    Transform(heading, title_text("The whole picture")),
+                    FadeIn(card),
+                    run_time=1.2,
+                )
+            else:
+                self.play(FadeOut(summary), FadeIn(card), run_time=0.8)
+            summary = card
+            self.wait(HOLD_LONG)
+
+        closing = Text(
+            "Public data is a lattice point plus small noise.\n"
+            "Only the private key pulls that noise back off the message.",
+            font_size=32,
+            color=INK,
+            line_spacing=1.0,
+        )
+        self.play(FadeOut(summary), FadeIn(closing), run_time=1.0)
+        self.wait(7.0)

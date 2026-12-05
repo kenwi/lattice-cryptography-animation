@@ -1,6 +1,6 @@
 # Lattice cryptography, from a basis to Learning With Errors
 
-Three Manim scenes tell one story:
+Three Manim scenes tell one story. The film opens with the idea, then:
 
 1. A lattice is every whole-number combination of a basis, and a second basis can describe the same points with long arrows.
 2. The shortest vector is obvious in a short basis and hidden in a long one. Rounding to the closest vector works in the short basis and misses in the long one.
