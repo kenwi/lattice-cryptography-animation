@@ -32,6 +32,8 @@ from lattice_crypto.theme import (
     BAD,
     BG,
     GOOD,
+    HOLD,
+    HOLD_LONG,
     LATTICE,
     MUTED,
     TARGET,
@@ -108,9 +110,17 @@ class HardProblems(Scene):
         dots = lattice_dots(3)
         arrows = basis_arrows(GOOD_BASIS, GOOD)
         labels = basis_labels(GOOD_BASIS, GOOD, GOOD_OFFSETS)
-        note = caption("These arrows are perpendicular, and no nonzero lattice vector is shorter.")
-        self.play(Write(heading), FadeIn(dots), Create(arrows), FadeIn(labels), FadeIn(note))
-        self.wait(0.8)
+        note = caption("Shortest vector: find a nonzero lattice point as close to the origin as possible.")
+        self.play(Write(heading), FadeIn(dots), Create(arrows), FadeIn(labels), FadeIn(note), run_time=1.6)
+        self.wait(HOLD)
+        self.play(
+            Transform(
+                note,
+                caption("These arrows are perpendicular, and no nonzero lattice vector is shorter."),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD)
 
         bad = bad_basis()
         self.play(
@@ -120,22 +130,38 @@ class HardProblems(Scene):
             labels[1].animate.move_to(xyz(bad[:, 1]) + BAD_OFFSETS[1]).set_color(BAD),
             Transform(
                 note,
-                caption(
-                    "The long basis hides that short vector.\n"
-                    "In hundreds of dimensions, finding one is the hard problem."
-                ),
+                caption("The long basis hides that short vector. The points themselves did not move."),
             ),
-            run_time=2.2,
+            run_time=2.6,
         )
+        self.wait(HOLD)
 
         short = VGroup()
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             tip = GOOD_BASIS @ np.array([a, b], dtype=int)
             short.add(DashedLine(ORIGIN, xyz(tip), color=GOOD, stroke_width=3))
         short.set_z_index(2)
-        self.play(FadeIn(short), run_time=0.6)
-        self.wait(0.7)
-        self.play(FadeOut(short), run_time=0.5)
+        self.play(
+            FadeIn(short),
+            Transform(
+                note,
+                caption("The short vectors are still here. This basis just does not point along them."),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD)
+        self.play(
+            FadeOut(short),
+            Transform(
+                note,
+                caption(
+                    "In hundreds of dimensions, searching for one short vector\n"
+                    "is the hard problem these schemes rely on."
+                ),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
 
         self.play(
             Transform(heading, title_text("Closest vector")),
@@ -145,10 +171,11 @@ class HardProblems(Scene):
             labels[1].animate.move_to(xyz(GOOD_BASIS[:, 1]) + GOOD_OFFSETS[1]).set_color(GOOD),
             Transform(
                 note,
-                caption("A target sits just off the lattice. Round its coordinates in this short basis."),
+                caption("Closest vector: a target sits just off the lattice. Which lattice point is nearest?"),
             ),
-            run_time=1.8,
+            run_time=2.2,
         )
+        self.wait(HOLD)
 
         good_point, good_rounded, good_coords = babai(GOOD_BASIS, CVP_TARGET)
         bad_point, bad_rounded, bad_coords = babai(bad, CVP_TARGET)
@@ -163,9 +190,18 @@ class HardProblems(Scene):
         hop = Line(xyz(CVP_TARGET), xyz(good_point), color=GOOD, stroke_width=4).set_z_index(3)
         close_up = _close_up(good_point, bad_point, include_miss=False)
 
-        self.play(FadeIn(target), FadeIn(panel), FadeIn(close_up))
-        self.play(Create(hop), run_time=0.7)
-        self.wait(0.4)
+        self.play(
+            FadeIn(target),
+            FadeIn(panel),
+            FadeIn(close_up),
+            Transform(
+                note,
+                caption("Write t in the short basis, then round each coordinate to a whole number."),
+            ),
+            run_time=1.4,
+        )
+        self.play(Create(hop), run_time=1.0)
+        self.wait(HOLD_LONG)
 
         miss_panel = _panel(bad_coords, bad_rounded, bad_point, BAD)
         miss_panel.to_edge(LEFT, buff=0.35).shift(DOWN * 0.15)
@@ -185,14 +221,18 @@ class HardProblems(Scene):
                 note,
                 caption("The same rounding in the long basis lands far from the closest point."),
             ),
-            run_time=2.0,
+            run_time=2.6,
         )
-        self.play(Create(miss_line), FadeIn(miss), FadeIn(miss_label), run_time=0.8)
-        self.wait(0.4)
+        self.play(Create(miss_line), FadeIn(miss), FadeIn(miss_label), run_time=1.2)
+        self.wait(HOLD_LONG)
         self.play(
             Transform(
                 note,
-                caption("Learning With Errors hides a secret the way this target hides the nearest point."),
-            )
+                caption(
+                    "Learning With Errors hides a secret the same way.\n"
+                    "Public data is a lattice point plus a little noise, like t."
+                ),
+            ),
+            run_time=1.2,
         )
-        self.wait(1.4)
+        self.wait(HOLD_LONG)

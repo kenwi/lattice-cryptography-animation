@@ -23,6 +23,7 @@ from lattice_crypto.lattice_math import (
     half_modulus,
     nearest_lattice_point,
     noise_dot_randomness,
+    noisy_exact_solution,
     public_b,
 )
 
@@ -118,3 +119,9 @@ def test_lwe_public_vector_and_both_bits():
     x_rhs = mult * int(A[0] @ SECRET) - int(A[1] @ SECRET)
     assert (x_coef, x_rhs) == (7, 7)
     assert x_rhs // x_coef == int(SECRET[0])
+
+
+def test_noisy_equations_solve_to_a_fraction():
+    (x_num, x_den), (y_num, y_den) = noisy_exact_solution()
+    assert (x_num, x_den) == (12, 7)
+    assert (y_num, y_den) == (6, 7)

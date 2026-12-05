@@ -46,18 +46,13 @@ manim -pql lattice_crypto/scenes/lwe.py LearningWithErrors
 
 ## One file
 
-Render all three scenes with the same quality flag, then concatenate. This list matches `-ql`:
+`build_video.sh` renders all three scenes and stitches them into `lattice-lwe.mp4` in the repository root. The default quality is 720p30.
 
 ```bash
-cat > concat.txt << 'EOF'
-file 'media/videos/foundations/480p15/LatticeBasics.mp4'
-file 'media/videos/hard_problems/480p15/HardProblems.mp4'
-file 'media/videos/lwe/480p15/LearningWithErrors.mp4'
-EOF
-ffmpeg -f concat -safe 0 -i concat.txt -c copy lattice-lwe.mp4
+./build_video.sh
 ```
 
-For `-qh`, replace `480p15` with `1080p60`.
+Pass `l`, `h`, `p`, or `k` for 480p, 1080p, 1440p, or 4K. The three scene files must share one quality flag, which the script already does.
 
 ## Checks
 

@@ -32,11 +32,14 @@ from lattice_crypto.lattice_math import (
     encrypt,
     half_modulus,
     noise_dot_randomness,
+    noisy_exact_solution,
     public_b,
 )
 from lattice_crypto.theme import (
     BG,
     ERROR as ERROR_COLOR,
+    HOLD,
+    HOLD_LONG,
     INK,
     MUTED,
     PUBLIC,
@@ -100,15 +103,20 @@ class LearningWithErrors(Scene):
         self.camera.background_color = BG
         heading = title_text("Learning With Errors")
         note = caption("Without noise, ordinary elimination recovers the secret.")
-        self.play(Write(heading), FadeIn(note))
+        self.play(Write(heading), FadeIn(note), run_time=1.4)
+        self.wait(HOLD)
 
         clean_rhs = A[:2] @ SECRET
         body = _stack(
             _equation(A[0], clean_rhs[0]),
             _equation(A[1], clean_rhs[1]),
         )
-        self.play(FadeIn(body))
-        self.wait(0.6)
+        self.play(
+            FadeIn(body),
+            Transform(note, caption("Two equations, two unknowns. Every product here is exact.")),
+            run_time=1.2,
+        )
+        self.wait(HOLD)
 
         mult = int(A[1, 1] // A[0, 1])
         scaled = mult * A[0]
@@ -118,8 +126,8 @@ class LearningWithErrors(Scene):
             _equation(scaled, scaled_rhs),
             _equation(A[1], clean_rhs[1]),
         )
-        self.play(Transform(body, eliminated))
-        self.wait(0.5)
+        self.play(Transform(body, eliminated), run_time=1.2)
+        self.wait(HOLD)
 
         x_coef = int(scaled[0] - A[1, 0])
         x_rhs = scaled_rhs - int(clean_rhs[1])
@@ -141,8 +149,12 @@ class LearningWithErrors(Scene):
                 font_size=40,
             ),
         )
-        self.play(Transform(body, solved_x))
-        self.wait(0.4)
+        self.play(
+            Transform(body, solved_x),
+            Transform(note, caption("Subtract the two equations. The y terms cancel, and x falls out.")),
+            run_time=1.2,
+        )
+        self.wait(HOLD)
 
         secret_line = _stack(
             equation_row(
@@ -162,8 +174,12 @@ class LearningWithErrors(Scene):
                 font_size=40,
             ),
         )
-        self.play(Transform(body, secret_line))
-        self.wait(0.6)
+        self.play(
+            Transform(body, secret_line),
+            Transform(note, caption("Put x back into the first equation. The secret is (1, 2).")),
+            run_time=1.2,
+        )
+        self.wait(HOLD)
 
         noisy = _stack(
             _equation(A[0], clean_rhs[0], _noise_sign(int(ERROR[0])), ERROR_COLOR),
@@ -179,10 +195,33 @@ class LearningWithErrors(Scene):
             Transform(body, noisy),
             Transform(
                 note,
-                caption("A shift of +1 and -1 knocks that exact solution off the board."),
+                caption("Add a shift of +1 and -1. The true secret no longer fits either equation."),
             ),
+            run_time=1.2,
         )
-        self.wait(0.8)
+        self.wait(HOLD)
+
+        (x_num, x_den), (y_num, y_den) = noisy_exact_solution()
+        fraction = _stack(
+            equation_row(
+                [
+                    ("(x, y)", INK),
+                    ("=", INK),
+                    (f"({x_num}/{x_den}, {y_num}/{y_den})", ERROR_COLOR),
+                ],
+                font_size=42,
+            ),
+            Text("Elimination still runs. It no longer returns (1, 2).", font_size=28, color=MUTED),
+        )
+        self.play(
+            Transform(body, fraction),
+            Transform(
+                note,
+                caption("The exact solution is now a fraction. The noise is what hides the secret."),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
 
         b = public_b()
         matrices = VGroup(
@@ -219,7 +258,18 @@ class LearningWithErrors(Scene):
                 ),
             ),
         )
-        self.wait(1.2)
+        self.wait(HOLD_LONG)
+        self.play(
+            Transform(
+                note,
+                caption(
+                    "Each row is one product of the secret, shifted by a small error,\n"
+                    "then wrapped modulo 37."
+                ),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
 
         u, v_one = encrypt(1)
         dot_br = int(np.dot(b, R))
@@ -267,8 +317,20 @@ class LearningWithErrors(Scene):
                 note,
                 caption("Bob hides the bit near 0 or near q/2, then mixes the rows with a small r."),
             ),
+            run_time=1.2,
         )
-        self.wait(1.0)
+        self.wait(7.0)
+        self.play(
+            Transform(
+                note,
+                caption(
+                    f"{raw_one} and {v_one} are the same mod 37, because {raw_one} - 37 = {v_one}.\n"
+                    "The published ciphertext keeps the wrapped value."
+                ),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
 
         remainder_one = decrypt_remainder(u, v_one)
         noise_r = noise_dot_randomness()
@@ -308,8 +370,20 @@ class LearningWithErrors(Scene):
                 note,
                 caption("Alice subtracts s·u. What remains is the bit, plus the small product e·r."),
             ),
+            run_time=1.2,
         )
-        self.wait(1.0)
+        self.wait(7.0)
+        self.play(
+            Transform(
+                note,
+                caption(
+                    "The secret terms cancel. What is left is e·r added to the bit.\n"
+                    "Both e and r are small, so their product is small too."
+                ),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
 
         _, v_zero = encrypt(0)
         remainder_zero = decrypt_remainder(u, v_zero)
@@ -346,15 +420,29 @@ class LearningWithErrors(Scene):
         self.play(
             Transform(body, decrypt_zero),
             Transform(note, caption("The same subtraction with bit 0 leaves a remainder near 0.")),
+            run_time=1.2,
         )
-        self.wait(0.8)
+        self.wait(7.0)
+        boundary = Q // 4
         self.play(
             Transform(
                 note,
                 caption(
-                    "b is a lattice point plus small noise.\n"
+                    f"The boundary between the two bits sits near {boundary}.\n"
+                    f"e·r is only {noise_r}, so this noise cannot flip the bit."
+                ),
+            ),
+            run_time=1.2,
+        )
+        self.wait(HOLD_LONG)
+        self.play(
+            Transform(
+                note,
+                caption(
+                    "b is a lattice point plus small noise, like the off-lattice target.\n"
                     "Only s pulls that noise back off the bit."
                 ),
-            )
+            ),
+            run_time=1.2,
         )
-        self.wait(1.6)
+        self.wait(HOLD_LONG)

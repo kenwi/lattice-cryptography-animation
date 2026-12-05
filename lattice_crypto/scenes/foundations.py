@@ -19,16 +19,17 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from lattice_crypto.lattice_math import GOOD_BASIS, bad_basis
+from lattice_crypto.lattice_math import CHANGE_OF_BASIS, GOOD_BASIS, bad_basis
 from lattice_crypto.theme import (
     BAD,
     BG,
     GOOD,
+    HOLD,
+    HOLD_LONG,
     SECRET,
     basis_arrows,
     basis_labels,
     caption,
-    combination_label,
     integer_plane,
     lattice_dots,
     title_text,
@@ -41,14 +42,24 @@ FORMULA_HOME = np.array([-5.2, 1.7, 0.0])
 STEPS = ((1, 0), (0, 1), (1, 1), (2, -1), (1, -1))
 
 
+def _step_label(a: int, b: int) -> Text:
+    point = GOOD_BASIS @ np.array([a, b], dtype=int)
+    return Text(
+        f"a = {a},    b = {b}\npoint = ({int(point[0])}, {int(point[1])})",
+        font_size=30,
+        color=SECRET,
+        line_spacing=0.9,
+    )
+
+
 class LatticeBasics(Scene):
     def construct(self):
         self.camera.background_color = BG
         heading = title_text("A lattice is integer combinations")
         plane = integer_plane()
         note = caption("The faint grid is every point with whole-number coordinates.")
-        self.play(Write(heading), FadeIn(plane), FadeIn(note))
-        self.wait(0.5)
+        self.play(Write(heading), FadeIn(plane), FadeIn(note), run_time=1.4)
+        self.wait(HOLD)
 
         arrows = basis_arrows(GOOD_BASIS, GOOD)
         labels = basis_labels(GOOD_BASIS, GOOD, GOOD_OFFSETS)
@@ -59,22 +70,24 @@ class LatticeBasics(Scene):
                 note,
                 caption("Two arrows from the origin. Whole-number mixes of them form a lattice."),
             ),
+            run_time=1.6,
         )
+        self.wait(HOLD)
 
-        formula = Text(combination_label(*STEPS[0]), font_size=32, color=SECRET).move_to(FORMULA_HOME)
+        formula = _step_label(*STEPS[0]).move_to(FORMULA_HOME)
         highlighted = VGroup()
         for index, (a, b) in enumerate(STEPS):
             point = GOOD_BASIS @ np.array([a, b], dtype=int)
             dot = Dot(xyz(point), radius=0.075, color=SECRET)
             dot.set_z_index(4)
-            updated = Text(combination_label(a, b), font_size=32, color=SECRET).move_to(FORMULA_HOME)
+            updated = _step_label(a, b).move_to(FORMULA_HOME)
             if index == 0:
-                self.play(FadeIn(formula), FadeIn(dot, scale=1.4), run_time=0.55)
+                self.play(FadeIn(formula), FadeIn(dot, scale=1.4), run_time=0.6)
             else:
-                self.play(FadeOut(formula), FadeIn(updated), FadeIn(dot, scale=1.4), run_time=0.45)
+                self.play(FadeOut(formula), FadeIn(updated), FadeIn(dot, scale=1.4), run_time=0.55)
                 formula = updated
             highlighted.add(dot)
-        self.wait(0.3)
+            self.wait(1.8)
 
         dots = lattice_dots(3)
         self.play(
@@ -85,9 +98,9 @@ class LatticeBasics(Scene):
                 note,
                 caption("Every lit point is a whole-number combination of those arrows."),
             ),
-            run_time=1.2,
+            run_time=1.6,
         )
-        self.wait(0.4)
+        self.wait(HOLD)
 
         bad = bad_basis()
         self.play(
@@ -99,6 +112,31 @@ class LatticeBasics(Scene):
                 note,
                 caption("Another basis reaches the same points, with much longer arrows."),
             ),
-            run_time=2.4,
+            run_time=3.2,
         )
-        self.wait(1.4)
+        self.wait(HOLD)
+
+        mix = CHANGE_OF_BASIS[:, 0]
+        short_one = GOOD_BASIS[:, 0]
+        short_two = GOOD_BASIS[:, 1]
+        long_one = bad[:, 0]
+        mix_label = Text(
+            f"{int(mix[0])}·({int(short_one[0])}, {int(short_one[1])})"
+            f" + {int(mix[1])}·({int(short_two[0])}, {int(short_two[1])})\n"
+            f"= ({int(long_one[0])}, {int(long_one[1])})",
+            font_size=28,
+            color=BAD,
+            line_spacing=0.9,
+        ).move_to(FORMULA_HOME)
+        self.play(
+            FadeIn(mix_label),
+            Transform(
+                note,
+                caption(
+                    "The long arrows are lattice points too.\n"
+                    "Each one is a whole-number mix of the short arrows."
+                ),
+            ),
+            run_time=1.4,
+        )
+        self.wait(HOLD_LONG)

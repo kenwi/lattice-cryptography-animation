@@ -32,6 +32,10 @@ GRID = "#3D5A73"
 INK = "#E8EEF4"
 MUTED = "#9BB0C3"
 
+# How long a finished caption stays on screen, so it can be read.
+HOLD = 3.6
+HOLD_LONG = 5.4
+
 
 def xyz(vec) -> np.ndarray:
     return np.array([float(vec[0]) * SCALE, float(vec[1]) * SCALE, 0.0])
@@ -106,10 +110,6 @@ def basis_labels(basis: np.ndarray, color: str, offsets) -> VGroup:
         labels.add(label)
     labels.set_z_index(4)
     return labels
-
-
-def combination_label(a: int, b: int) -> str:
-    return f"a = {a},    b = {b}"
 
 
 def fit_center(mob, max_width: float = 12.0, max_height: float = 5.0):

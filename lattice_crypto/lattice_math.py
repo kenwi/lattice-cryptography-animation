@@ -111,3 +111,17 @@ def closer_bit(remainder: int) -> int:
 
 def noise_dot_randomness() -> int:
     return int(np.dot(ERROR, R))
+
+
+def noisy_exact_solution() -> tuple[tuple[int, int], tuple[int, int]]:
+    """Exact solution of the first two noisy equations, as unreduced fractions.
+
+    Returns ((x numerator, x denominator), (y numerator, y denominator)).
+    """
+    rhs = public_b()[:2]
+    mult = int(A[1, 1] // A[0, 1])
+    x_coef = mult * int(A[0, 0]) - int(A[1, 0])
+    x_rhs = mult * int(rhs[0]) - int(rhs[1])
+    y_num = int(rhs[0]) * x_coef - int(A[0, 0]) * x_rhs
+    y_den = int(A[0, 1]) * x_coef
+    return (x_rhs, x_coef), (y_num, y_den)
