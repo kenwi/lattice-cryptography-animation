@@ -52,7 +52,7 @@ manim -pql lattice_crypto/scenes/lwe.py LearningWithErrors
 ./build_video.sh
 ```
 
-Pass `l`, `h`, `p`, or `k` for 480p, 1080p, 1440p, or 4K. The three scene files must share one quality flag, which the script already does.
+Pass `l`, `m`, `h`, `p`, or `k` for 480p, 720p, 1080p, 1440p, or 4K. `m` is also the default quality. The script passes the selected quality to all three scene files.
 
 ## Checks
 
